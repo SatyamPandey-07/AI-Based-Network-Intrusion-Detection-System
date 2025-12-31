@@ -1,4 +1,4 @@
-# 🛡️ AI-Based Network Intrusion Detection System (NIDS)
+<img width="1140" height="596" alt="image" src="https://github.com/user-attachments/assets/f65da4ec-086d-406a-a94f-e15f6d854cac" /># 🛡️ AI-Based Network Intrusion Detection System (NIDS)
 
 An intelligent cybersecurity solution that leverages Machine Learning to detect network intrusions in real-time using Random Forest classification algorithm.
 
@@ -7,6 +7,8 @@ An intelligent cybersecurity solution that leverages Machine Learning to detect 
 ![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-1.3+-orange.svg)
 ![License](https://img.shields.io/badge/License-MIT-green.svg)
 
+## Demo Video --> https://drive.google.com/file/d/18bZW3E8lWtihZZzZTKtELpFKugJdfYZe/view?usp=drive_link
+## PPT --> https://docs.google.com/presentation/d/1ACBGMog5P7b87Akb8-ucif-NnxLojp6C/edit?usp=drive_link&ouid=112011770901139299951&rtpof=true&sd=true
 ## 📋 Table of Contents
 
 - [Overview](#overview)
@@ -292,15 +294,16 @@ The Wednesday dataset includes various attack types:
 ## 🖼️ Screenshots
 
 ### Dashboard Overview
-![Dashboard](https://via.placeholder.com/800x400/4A90E2/FFFFFF?text=Dashboard+Overview)
+![Dashboard]<img width="730" height="382" alt="image" src="https://github.com/user-attachments/assets/a6616157-ca55-433f-a1c3-40fab3c9f896" />
+
 
 ### Live Detection
-![Live Detection](https://via.placeholder.com/800x400/50C878/FFFFFF?text=Live+Traffic+Detection)
+![Live Detection]<img width="1124" height="596" alt="image" src="https://github.com/user-attachments/assets/ee21b5d2-a542-4310-b141-068c44419d37" />
+
 
 ### Model Performance
-![Performance Metrics](https://via.placeholder.com/800x400/E2A84A/FFFFFF?text=Performance+Metrics)
+![Performance Metrics]<img width="1112" height="596" alt="image" src="https://github.com/user-attachments/assets/394984f2-e01d-4df8-aed4-47001adee236" />
 
-*Screenshots will be added after deployment*
 
 ## 🛠️ Technology Stack
 
