@@ -31,17 +31,79 @@ if 'prediction_history' not in st.session_state:
     st.session_state.prediction_history = []
 
 
-def load_data(use_real_data=False, file_path=None):
+def load_data(use_real_data=True, file_path='Wednesday-workingHours.pcap_ISCX.csv'):
     """
     Load network traffic data. 
-    Default: Simulation mode with synthetic data.
-    Optional: Load real CIC-IDS2017 dataset.
+    Default: Real CIC-IDS2017 dataset.
+    Fallback: Simulation mode with synthetic data.
     """
     if use_real_data and file_path:
         try:
-            df = pd.read_csv(file_path)
-            st.success(f"Loaded real dataset: {file_path}")
-            return df
+            # Load the CIC-IDS2017 dataset
+            df = pd.read_csv(file_path, encoding='utf-8', low_memory=False)
+            
+            # Strip whitespace from column names
+            df.columns = df.columns.str.strip()
+            
+            # Select relevant features for training
+            selected_features = [
+                'Flow Duration',
+                'Total Fwd Packets',
+                'Total Backward Packets',
+                'Flow Bytes/s',
+                'Flow Packets/s',
+                'Flow IAT Mean',
+                'Fwd Packet Length Mean',
+                'Bwd Packet Length Mean',
+                'Packet Length Mean',
+                'Average Packet Size'
+            ]
+            
+            # Check if required columns exist
+            available_features = [f for f in selected_features if f in df.columns]
+            
+            if len(available_features) < 5:
+                st.warning(f"Only {len(available_features)} features found. Falling back to simulation mode.")
+                raise ValueError("Insufficient features in dataset")
+            
+            # Keep only selected features and label
+            df_filtered = df[available_features + [' Label']].copy()
+            
+            # Clean the data
+            df_filtered = df_filtered.replace([np.inf, -np.inf], np.nan)
+            df_filtered = df_filtered.dropna()
+            
+            # Convert label to binary: BENIGN = 0, Any attack = 1
+            df_filtered['label'] = df_filtered[' Label'].apply(lambda x: 0 if str(x).strip().upper() == 'BENIGN' else 1)
+            df_filtered = df_filtered.drop(' Label', axis=1)
+            
+            # Rename columns to match simplified names
+            column_mapping = {
+                'Flow Duration': 'flow_duration',
+                'Total Fwd Packets': 'total_fwd_packets',
+                'Total Backward Packets': 'total_bwd_packets',
+                'Flow Bytes/s': 'flow_bytes_per_sec',
+                'Flow Packets/s': 'flow_packets_per_sec',
+                'Flow IAT Mean': 'flow_iat_mean',
+                'Fwd Packet Length Mean': 'fwd_packet_length_mean',
+                'Bwd Packet Length Mean': 'bwd_packet_length_mean',
+                'Packet Length Mean': 'packet_length_mean',
+                'Average Packet Size': 'avg_packet_size'
+            }
+            df_filtered = df_filtered.rename(columns=column_mapping)
+            
+            # Sample data if too large (for performance)
+            if len(df_filtered) > 50000:
+                st.info(f"Dataset has {len(df_filtered)} samples. Sampling 50,000 for performance...")
+                df_filtered = df_filtered.sample(n=50000, random_state=42)
+            
+            st.success(f"✅ Loaded real CIC-IDS2017 dataset: {len(df_filtered)} samples")
+            attack_count = df_filtered['label'].sum()
+            benign_count = len(df_filtered) - attack_count
+            st.info(f"📊 Benign: {benign_count} | Attack: {attack_count}")
+            
+            return df_filtered
+            
         except Exception as e:
             st.error(f"Error loading real data: {e}")
             st.info("Falling back to simulation mode...")
@@ -52,16 +114,16 @@ def load_data(use_real_data=False, file_path=None):
     
     # Feature generation
     data = {
-        'packet_length': np.random.randint(50, 1500, n_samples),
-        'protocol_type': np.random.choice([0, 1, 2], n_samples),  # TCP, UDP, ICMP
-        'src_port': np.random.randint(1024, 65535, n_samples),
-        'dst_port': np.random.randint(1, 1024, n_samples),
         'flow_duration': np.random.randint(0, 120000, n_samples),
         'total_fwd_packets': np.random.randint(0, 100, n_samples),
         'total_bwd_packets': np.random.randint(0, 100, n_samples),
         'flow_bytes_per_sec': np.random.uniform(0, 1000000, n_samples),
         'flow_packets_per_sec': np.random.uniform(0, 1000, n_samples),
-        'flag_count': np.random.randint(0, 10, n_samples),
+        'flow_iat_mean': np.random.uniform(0, 50000, n_samples),
+        'fwd_packet_length_mean': np.random.uniform(0, 1500, n_samples),
+        'bwd_packet_length_mean': np.random.uniform(0, 1500, n_samples),
+        'packet_length_mean': np.random.uniform(0, 1500, n_samples),
+        'avg_packet_size': np.random.uniform(0, 1500, n_samples),
     }
     
     # Create labels (0 = Normal, 1 = Attack)
@@ -70,10 +132,10 @@ def load_data(use_real_data=False, file_path=None):
     for i in range(n_samples):
         # Attack heuristics:
         # - High packet rate
-        # - Unusual port combinations
+        # - Unusual flow characteristics
         # - Large flow duration with few packets
         if (data['flow_packets_per_sec'][i] > 800 or 
-            data['packet_length'][i] > 1400 or
+            data['packet_length_mean'][i] > 1400 or
             (data['flow_duration'][i] > 100000 and data['total_fwd_packets'][i] < 5)):
             labels.append(1)  # Attack
         else:
@@ -81,6 +143,8 @@ def load_data(use_real_data=False, file_path=None):
     
     data['label'] = labels
     df = pd.DataFrame(data)
+    
+    st.warning("⚠️ Using simulated data (no CSV file found)")
     
     return df
 
@@ -151,8 +215,8 @@ st.sidebar.markdown("### Model Training")
 
 if st.sidebar.button("🚀 Train Model Now"):
     with st.spinner("Loading data and training model..."):
-        # Load data
-        data = load_data(use_real_data=False)
+        # Load data (using real CSV dataset)
+        data = load_data(use_real_data=True)
         
         # Train model
         model, acc, report, cm, feature_names = train_model(data)
@@ -181,7 +245,7 @@ This system uses **Random Forest** machine learning
 algorithm to detect network intrusions in real-time.
 
 **Features:**
-- Simulated network traffic
+- CIC-IDS2017 real dataset
 - Real-time predictions
 - Performance metrics
 - Interactive dashboard
@@ -201,7 +265,7 @@ with tab1:
                   "✅ Active" if st.session_state.model_trained else "⚠️ Inactive")
     
     with col2:
-        st.metric("Detection Mode", "Simulation")
+        st.metric("Detection Mode", "Real CIC-IDS2017 Dataset")
     
     with col3:
         st.metric("Total Predictions", len(st.session_state.prediction_history))
@@ -211,13 +275,13 @@ with tab1:
     st.subheader("System Architecture")
     st.markdown("""
     **Components:**
-    1. **Data Layer**: Simulated network traffic generation
+    1. **Data Layer**: Real CIC-IDS2017 Network Traffic Dataset
     2. **ML Engine**: Random Forest Classifier (100 trees)
     3. **Detection Layer**: Real-time anomaly classification
     4. **Visualization**: Streamlit-based dashboard
     
     **Workflow:**
-    - Network packets are analyzed for 10 key features
+    - Network packets are analyzed for 10 key features from real traffic
     - Random Forest model classifies traffic as Normal or Attack
     - Results are displayed with confidence scores
     """)
@@ -230,30 +294,30 @@ with tab2:
         st.warning("⚠️ Please train the model first using the sidebar button.")
     else:
         st.markdown("### Input Network Packet Parameters")
+        st.info("💡 These features are based on the CIC-IDS2017 dataset structure")
         
         col1, col2 = st.columns(2)
         
         with col1:
-            packet_length = st.slider("Packet Length (bytes)", 50, 1500, 500)
-            protocol_type = st.selectbox("Protocol Type", 
-                                         options=[0, 1, 2], 
-                                         format_func=lambda x: ["TCP", "UDP", "ICMP"][x])
-            src_port = st.number_input("Source Port", 1024, 65535, 8080)
-            dst_port = st.number_input("Destination Port", 1, 1024, 80)
             flow_duration = st.slider("Flow Duration (ms)", 0, 120000, 5000)
-        
-        with col2:
             total_fwd_packets = st.slider("Forward Packets", 0, 100, 10)
             total_bwd_packets = st.slider("Backward Packets", 0, 100, 10)
             flow_bytes_per_sec = st.slider("Flow Bytes/Sec", 0.0, 1000000.0, 50000.0)
             flow_packets_per_sec = st.slider("Flow Packets/Sec", 0.0, 1000.0, 50.0)
-            flag_count = st.slider("Flag Count", 0, 10, 2)
+        
+        with col2:
+            flow_iat_mean = st.slider("Flow IAT Mean", 0.0, 50000.0, 5000.0)
+            fwd_packet_length_mean = st.slider("Fwd Packet Length Mean", 0.0, 1500.0, 500.0)
+            bwd_packet_length_mean = st.slider("Bwd Packet Length Mean", 0.0, 1500.0, 500.0)
+            packet_length_mean = st.slider("Packet Length Mean", 0.0, 1500.0, 500.0)
+            avg_packet_size = st.slider("Avg Packet Size", 0.0, 1500.0, 500.0)
         
         if st.button("🔍 Analyze Traffic"):
             features = [
-                packet_length, protocol_type, src_port, dst_port, flow_duration,
-                total_fwd_packets, total_bwd_packets, flow_bytes_per_sec,
-                flow_packets_per_sec, flag_count
+                flow_duration, total_fwd_packets, total_bwd_packets, 
+                flow_bytes_per_sec, flow_packets_per_sec, flow_iat_mean,
+                fwd_packet_length_mean, bwd_packet_length_mean,
+                packet_length_mean, avg_packet_size
             ]
             
             prediction, probability = predict_traffic(
@@ -345,6 +409,6 @@ st.markdown("---")
 st.markdown("""
 <div style='text-align: center'>
     <p>AI-Based Network Intrusion Detection System | Built with Streamlit & Scikit-Learn</p>
-    <p>Dataset: Simulated Network Traffic | Algorithm: Random Forest Classifier</p>
+    <p>Dataset: CIC-IDS2017 (Wednesday Working Hours) | Algorithm: Random Forest Classifier</p>
 </div>
 """, unsafe_allow_html=True)
