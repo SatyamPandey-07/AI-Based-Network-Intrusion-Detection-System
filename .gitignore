@@ -70,10 +70,10 @@ venv.bak/
 # Streamlit
 .streamlit/
 
-# Dataset files (large CSV files)
-*.csv
+# Dataset files (large CSV files) - Allow Wednesday-workingHours.pcap_ISCX.csv
 *.pcap
 *.pcapng
+# *.csv is commented out to allow the dataset
 
 # Logs
 *.log

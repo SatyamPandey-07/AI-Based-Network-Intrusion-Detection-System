@@ -27,20 +27,20 @@ An intelligent cybersecurity solution that leverages Machine Learning to detect 
 
 ## 🎯 Overview
 
-This project implements an AI-powered Network Intrusion Detection System that analyzes network traffic patterns to identify potential security threats. The system uses a **Random Forest Classifier** trained on network packet features to distinguish between normal traffic and malicious attacks.
+This project implements an AI-powered Network Intrusion Detection System that analyzes network traffic patterns to identify potential security threats. The system uses a **Random Forest Classifier** trained on the **CIC-IDS2017 real-world dataset** to distinguish between normal traffic and malicious attacks.
 
-The application provides a user-friendly web dashboard built with Streamlit, enabling real-time monitoring, model training, and live traffic analysis with confidence scores.
+The application provides a user-friendly web dashboard built with Streamlit, enabling real-time monitoring, model training, and live traffic analysis with confidence scores. The model is trained on actual network traffic data from the Canadian Institute for Cybersecurity's benchmark dataset.
 
 ## ✨ Features
 
-- **🤖 Machine Learning Detection**: Random Forest algorithm with 100 decision trees for high-accuracy intrusion detection
+- **🤖 Machine Learning Detection**: Random Forest algorithm with 100 decision trees trained on real-world data
 - **📊 Interactive Dashboard**: Real-time visualization of network traffic analysis
-- **🔍 Live Traffic Simulator**: Test the model with customizable network packet parameters
+- **🔍 Live Traffic Simulator**: Test the model with customizable network packet parameters based on real features
 - **📈 Performance Metrics**: Comprehensive model evaluation with confusion matrix and feature importance
-- **🎭 Simulation Mode**: Built-in synthetic data generator for immediate demonstration
-- **💾 Real Dataset Support**: Compatible with CIC-IDS2017 benchmark dataset
+- **💾 CIC-IDS2017 Dataset**: Uses real network traffic data (Wednesday Working Hours) from cybersecurity research
 - **⚡ Real-Time Predictions**: Instant classification with confidence scores
 - **📉 Historical Tracking**: View prediction history and trends
+- **🔄 Automatic Data Preprocessing**: Handles missing values, infinite values, and feature extraction
 
 ## 🏗️ System Architecture
 
@@ -57,16 +57,17 @@ The application provides a user-friendly web dashboard built with Streamlit, ena
 │          Data Processing Layer                  │
 │        (Pandas, NumPy)                         │
 ├─────────────────────────────────────────────────┤
-│   Data Source (Simulated / CIC-IDS2017)       │
+│   Data Source (CIC-IDS2017 Real Dataset)      │
 └─────────────────────────────────────────────────┘
 ```
 
 ### Workflow:
-1. **Data Collection**: Network packets are captured or simulated
-2. **Feature Extraction**: 10 key features are extracted from each packet
-3. **ML Classification**: Random Forest model analyzes patterns
-4. **Detection Output**: Traffic classified as Normal or Attack with confidence score
-5. **Visualization**: Results displayed on interactive dashboard
+1. **Data Collection**: Real network traffic from CIC-IDS2017 dataset (Wednesday Working Hours)
+2. **Feature Extraction**: 10 key statistical features extracted from flow-based analysis
+3. **Data Preprocessing**: Cleaning, normalization, and handling of edge cases
+4. **ML Classification**: Random Forest model (100 trees) analyzes patterns
+5. **Detection Output**: Traffic classified as BENIGN or ATTACK with confidence score
+6. **Visualization**: Results displayed on interactive dashboard with metrics
 
 ## 📋 Prerequisites
 
@@ -129,12 +130,17 @@ python --version
    cd AI-Based-Network-Intrusion-Detection-System
    ```
 
-2. **Launch the Application**:
+2. **Download the Dataset**:
+   - Download `Wednesday-workingHours.pcap_ISCX.csv` from [CIC-IDS2017](https://www.unb.ca/cic/datasets/ids-2017.html)
+   - Place it in the project root directory
+   - Or use the direct download link in the repository releases
+
+3. **Launch the Application**:
    ```bash
    streamlit run nids_main.py
    ```
 
-3. **Access the Dashboard**:
+4. **Access the Dashboard**:
    - The application will automatically open in your default browser
    - Manual access: Navigate to `http://localhost:8501`
 
@@ -142,8 +148,9 @@ python --version
 
 #### 1️⃣ Train the Model
 - Click the **"🚀 Train Model Now"** button in the sidebar
-- Wait for training to complete (usually 10-30 seconds)
-- Model accuracy will be displayed upon completion
+- The system will load the CIC-IDS2017 dataset and display statistics
+- Wait for training to complete (usually 30-60 seconds for 50,000 samples)
+- Model accuracy and dataset info will be displayed upon completion
 
 #### 2️⃣ Explore the Dashboard
 Navigate through three main tabs:
@@ -152,18 +159,19 @@ Navigate through three main tabs:
 - View system overview and architecture
 - Check model status and statistics
 - Understand the detection workflow
+- See real-time dataset information (Benign vs Attack counts)
 
 **🔍 Live Detection Tab:**
-- Adjust network packet parameters using interactive sliders:
-  - Packet Length (50-1500 bytes)
-  - Protocol Type (TCP/UDP/ICMP)
-  - Source/Destination Ports
-  - Flow Duration
-  - Forward/Backward Packets
+- Adjust network packet parameters using interactive sliders based on CIC-IDS2017 features:
+  - Flow Duration (ms)
+  - Total Forward/Backward Packets
   - Flow Bytes/Packets per Second
-  - Flag Count
-- Click **"🔍 Analyze Traffic"** to get prediction
-- View results with confidence scores
+  - Flow IAT (Inter-Arrival Time) Mean
+  - Forward/Backward Packet Length Mean
+  - Packet Length Mean
+  - Average Packet Size
+- Click **"🔍 Analyze Traffic"** to get real-time prediction
+- View results with confidence scores and probability breakdown
 
 **📈 Model Performance Tab:**
 - Review overall accuracy metrics
@@ -171,9 +179,32 @@ Navigate through three main tabs:
 - Analyze feature importance
 - Check prediction history
 
-### Using Real Dataset (Optional)
+### Download CIC-IDS2017 Dataset 📥
 
-To use the CIC-IDS2017 dataset:
+**The dataset file is too large for GitHub (215MB). Please download it separately:**
+
+1. **Option 1 - Official Source**:
+   - Visit [CIC-IDS2017 Dataset](https://www.unb.ca/cic/datasets/ids-2017.html)
+   - Download `Wednesday-workingHours.pcap_ISCX.csv`
+   - Place in project root directory
+
+2. **Option 2 - Alternative Mirror** (if available):
+   - Check repository releases for direct download link
+   - Download and extract to project folder
+
+3. **Verify File Placement**:
+   ```
+   AI-Based-Network-Intrusion-Detection-System/
+   ├── nids_main.py
+   ├── Wednesday-workingHours.pcap_ISCX.csv  ← Place here
+   └── README.md
+   ```
+
+**Note**: The application will automatically use this file when you train the model.
+
+### Using Alternative CIC-IDS2017 Files (Optional)
+
+To use different days from the CIC-IDS2017 dataset:
 
 1. **Download Dataset**:
    - Visit [CIC-IDS2017 Dataset](https://www.unb.ca/cic/datasets/ids-2017.html)
@@ -183,52 +214,63 @@ To use the CIC-IDS2017 dataset:
    ```
    AI-Based-Network-Intrusion-Detection-System/
    ├── nids_main.py
-   ├── Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv
+   ├── Wednesday-workingHours.pcap_ISCX.csv  # Default
+   ├── Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv  # Optional
    └── ...
    ```
 
-3. **Modify Code** (in `nids_main.py`):
+3. **Modify Code** (in `nids_main.py`, line 40):
    ```python
-   # In load_data() function, change:
-   data = load_data(use_real_data=True, file_path='Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv')
+   # Change the default file_path parameter:
+   def load_data(use_real_data=True, file_path='Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv'):
    ```
 
 ## 📁 Project Structure
 
 ```
 AI-Based-Network-Intrusion-Detection-System/
-├── nids_main.py              # Main application file
-├── README.md                  # Project documentation
-├── requirements.txt           # Python dependencies (optional)
-├── .gitignore                # Git ignore file
-├── LICENSE                   # MIT License
-└── .venv/                    # Virtual environment (not tracked)
+├── nids_main.py                              # Main application file
+├── Wednesday-workingHours.pcap_ISCX.csv     # CIC-IDS2017 Dataset
+├── README.md                                 # Project documentation
+├── requirements.txt                          # Python dependencies
+├── .gitignore                               # Git ignore file
+├── LICENSE                                  # MIT License
+└── .venv/                                   # Virtual environment (not tracked)
 ```
 
 ## 📊 Dataset Information
 
-### Simulated Dataset (Default)
-- **Samples**: 5,000 network packets
-- **Features**: 10 key network attributes
-- **Labels**: Binary (0 = Normal, 1 = Attack)
-- **Attack Ratio**: ~30% (dynamically generated)
+### CIC-IDS2017 Dataset (Wednesday Working Hours)
+- **Source**: Canadian Institute for Cybersecurity, University of New Brunswick
+- **Dataset File**: `Wednesday-workingHours.pcap_ISCX.csv`
+- **Total Records**: ~692,703 network flows (sampled to 50,000 for performance)
+- **Labels**: Binary classification - BENIGN vs Various Attacks (DoS, DDoS, etc.)
+- **Features Used**: 10 critical statistical features from 78 available
 
-### Features Analyzed:
-1. **Packet Length**: Size of the packet in bytes
-2. **Protocol Type**: TCP (0), UDP (1), or ICMP (2)
-3. **Source Port**: Origin port number
-4. **Destination Port**: Target port number
-5. **Flow Duration**: Total time of the flow
-6. **Total Forward Packets**: Packets sent from source to destination
-7. **Total Backward Packets**: Packets sent from destination to source
-8. **Flow Bytes Per Second**: Rate of bytes transferred
-9. **Flow Packets Per Second**: Rate of packets transferred
-10. **Flag Count**: Number of TCP flags set
+### Features Analyzed (from CIC-IDS2017):
+1. **Flow Duration**: Total time duration of the network flow (microseconds)
+2. **Total Forward Packets**: Number of packets sent from source to destination
+3. **Total Backward Packets**: Number of packets sent from destination back to source
+4. **Flow Bytes/s**: Rate of bytes transferred per second in the flow
+5. **Flow Packets/s**: Rate of packets transferred per second
+6. **Flow IAT Mean**: Mean inter-arrival time between packets in the flow
+7. **Fwd Packet Length Mean**: Average length of forward direction packets
+8. **Bwd Packet Length Mean**: Average length of backward direction packets
+9. **Packet Length Mean**: Overall average packet length in the flow
+10. **Average Packet Size**: Mean size of all packets in the flow
 
-### Attack Detection Heuristics:
-- High packet transmission rate (>800 packets/sec)
-- Unusually large packets (>1400 bytes)
-- Long flow duration with minimal packets (potential reconnaissance)
+### Data Preprocessing:
+- **Cleaning**: Removal of infinity and NaN values
+- **Label Encoding**: BENIGN → 0, Any Attack → 1
+- **Sampling**: Large dataset sampled to 50,000 records for optimal performance
+- **Feature Selection**: 10 most relevant features selected from 78 original features
+
+### Attack Types in Dataset:
+The Wednesday dataset includes various attack types:
+- **DoS/DDoS attacks**: Denial of Service attacks
+- **Port Scans**: Network reconnaissance
+- **Brute Force**: Authentication attacks
+- All attacks are labeled as "1" for binary classification
 
 ## 📈 Model Performance
 
@@ -240,12 +282,12 @@ AI-Based-Network-Intrusion-Detection-System/
 - **Stratification**: Yes (balanced classes)
 
 ### Expected Performance Metrics:
-- **Accuracy**: ~85-95% (on simulated data)
-- **Precision**: High precision for both classes
-- **Recall**: Balanced detection rate
-- **F1-Score**: Optimized for both normal and attack traffic
+- **Accuracy**: ~90-98% (on CIC-IDS2017 real data)
+- **Precision**: High precision for both BENIGN and ATTACK classes
+- **Recall**: Excellent detection rate for attacks with minimal false positives
+- **F1-Score**: Balanced performance across both classes
 
-*Note: Performance varies based on dataset and parameter tuning*
+*Note: Performance metrics are based on real-world network traffic data, providing realistic evaluation of intrusion detection capabilities*
 
 ## 🖼️ Screenshots
 
