@@ -295,15 +295,16 @@ The Wednesday dataset includes various attack types:
 ## 🖼️ Screenshots
 
 ### Dashboard Overview
-![Dashboard]<img width="730" height="382" alt="image" src="https://github.com/user-attachments/assets/a6616157-ca55-433f-a1c3-40fab3c9f896" />
+<img width="730" height="382" alt="image" src="https://github.com/user-attachments/assets/a6616157-ca55-433f-a1c3-40fab3c9f896" />
 
 
 ### Live Detection
-![Live Detection]<img width="1124" height="596" alt="image" src="https://github.com/user-attachments/assets/ee21b5d2-a542-4310-b141-068c44419d37" />
+<img width="1124" height="596" alt="image" src="https://github.com/user-attachments/assets/ee21b5d2-a542-4310-b141-068c44419d37" />
 
 
 ### Model Performance
-![Performance Metrics]<img width="1112" height="596" alt="image" src="https://github.com/user-attachments/assets/394984f2-e01d-4df8-aed4-47001adee236" />
+<img width="1112" height="596" alt="image" src="https://github.com/user-attachments/assets/394984f2-e01d-4df8-aed4-47001adee236" />
+<img width="1114" height="596" alt="image" src="https://github.com/user-attachments/assets/5494a641-672e-4618-bdaf-1c4d459a9a51" />
 
 
 ## 🛠️ Technology Stack
