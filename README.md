@@ -1,4 +1,4 @@
-<img width="1140" height="596" alt="image" src="https://github.com/user-attachments/assets/f65da4ec-086d-406a-a94f-e15f6d854cac" /># 🛡️ AI-Based Network Intrusion Detection System (NIDS)
+# 🛡️ AI-Based Network Intrusion Detection System (NIDS)
 
 An intelligent cybersecurity solution that leverages Machine Learning to detect network intrusions in real-time using Random Forest classification algorithm.
 
